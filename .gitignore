@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+chat-env/
+
+# Chainlit
+.files/
+
+# Secrets — jamais versionner
+.env
+.env.*
+*.pem
