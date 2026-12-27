@@ -5,10 +5,49 @@ La config du provider (URL + clé API + modèle) est lue depuis
 """
 
 import json
+import sqlite3
 from pathlib import Path
+from typing import Optional
 
 import chainlit as cl
+from chainlit.data.sql_alchemy import SQLAlchemyDataLayer
 from openai import OpenAI
+
+# ---------------------------------------------------------------------------
+# Persistance des conversations (SQLite) — active la sidebar d'historique
+# ---------------------------------------------------------------------------
+DB_PATH = Path(__file__).resolve().parent / "chat_history.db"
+SCHEMA_FILE = Path(__file__).resolve().parent / "schema.sql"
+
+
+def _init_database() -> None:
+    """Crée le fichier SQLite et les tables si elles n'existent pas encore."""
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        conn.executescript(SCHEMA_FILE.read_text(encoding="utf-8"))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+_init_database()
+
+
+@cl.data_layer
+def get_data_layer() -> SQLAlchemyDataLayer:
+    """Active la persistance (threads + messages) pour la sidebar d'historique."""
+    return SQLAlchemyDataLayer(conninfo=f"sqlite+aiosqlite:///{DB_PATH}")
+
+
+@cl.header_auth_callback
+def header_auth_callback(headers: dict) -> Optional[cl.User]:
+    """Authentifie l'utilisateur — indispensable pour AFFICHER la sidebar d'historique.
+
+    Sans auth, Chainlit stocke les conversations mais ne les affiche pas
+    (doc officielle : il faut persistance + authentification).
+    """
+    user_id = headers.get("x-ms-client-principal-name", "admin")
+    return cl.User(identifier=user_id, metadata={"role": "admin", "provider": "header"})
 
 # ---------------------------------------------------------------------------
 # Configuration TokenHarbor (OpenAI-compatible)

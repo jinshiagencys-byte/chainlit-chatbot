@@ -8,6 +8,11 @@ chat-env/
 # Chainlit
 .files/
 
+# Base de données locale (persistance)
+*.db
+*.db-wal
+*.db-shm
+
 # Secrets — jamais versionner
 .env
 .env.*
