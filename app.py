@@ -84,6 +84,26 @@ async def on_chat_start() -> None:
 
 @cl.on_message
 async def on_message(message: cl.Message) -> None:
+    # --- Afficher les PDF joints au message (aperçu intégré) ---
+    pdf_files = [
+        el
+        for el in (message.elements or [])
+        if (getattr(el, "mime", "") or "").lower() == "application/pdf"
+        or (getattr(el, "name", "") or "").lower().endswith(".pdf")
+    ]
+    for f in pdf_files:
+        try:
+            pdf = cl.Pdf(
+                name=getattr(f, "name", None) or "document.pdf",
+                display="inline",
+                path=getattr(f, "path", None) or getattr(f, "content", None),
+            )
+            await pdf.send(for_id=message.id)
+        except Exception as e:  # noqa: BLE001 — ne pas bloquer la conversation
+            await cl.Message(
+                content=f"⚠️ Impossible d'afficher le PDF `{getattr(f, 'name', '')}` : {e}"
+            ).send()
+
     # --- Mémoire de conversation ---
     history = cl.user_session.get("history", [])
     history.append({"role": "user", "content": message.content})
