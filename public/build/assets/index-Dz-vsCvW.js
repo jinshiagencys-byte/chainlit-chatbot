@@ -9491,14 +9491,14 @@ Defaulting to \`null\`.`}var Edt=_dt,Ejn=vdt;const Sdt=T.forwardRef(({className:
                                             variant: 'ghost',
                                             size: 'sm',
                                             'aria-pressed': G === 'page' && J === 1,
-                                            onClick: () => Q3('page'),
+                                            onClick: () => { Q3('page'); Q4(1); },
                                             children: 'Fit page',
                                           }),
                                           y.jsx(pn, {
                                             variant: 'ghost',
                                             size: 'sm',
                                             'aria-pressed': G === 'width' && J === 1,
-                                            onClick: () => Q3('width'),
+                                            onClick: () => { Q3('width'); Q4(1); },
                                             children: 'Fit width',
                                           }),
                                           y.jsx('span', {
